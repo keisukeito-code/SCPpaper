@@ -57,7 +57,7 @@ FeaturePlot(sox10_combined_filtered_9and10, features = c("Phox2b"), split.by = "
 ##To examine the results for another gene, replace c("Sox10") with the name of the gene of interest.
 
 
-#Heatmap Supplemental Fig.2b
+#Heatmap Supplementary Fig.2b
 cells.use <- WhichCells(sox10_combined_filtered_9and10_WT,
   idents = c(7, 8, 11, 12))
 DoHeatmap(sox10_combined_filtered_9and10_WT,
@@ -70,7 +70,7 @@ DoHeatmap(sox10_combined_filtered_9and10_WT,
   + scale_fill_gradientn(colors = c("blue", "white", "red"))
 
 
-#Dot plot Supplemental Fig.2c
+#Dot plot Supplementary Fig.2c
 cells_to_remove <- WhichCells(sox10_combined, idents = c(8, 9, 10, 11, 12))
 wt_cells <- WhichCells(sox10_combined, expression = hetero == "wt")
 wt_cells_filtered <- setdiff(wt_cells, cells_to_remove)
@@ -90,7 +90,7 @@ b <- DotPlot(sox10_WT_filtered, features, assay = "RNA") +
 plot_grid(b)
 
 
-#Cell cycle scoring Supplemental Fig.2d
+#Cell cycle scoring Supplementary Fig.2d
 sox10_combined_filtered_9and10@meta.data
 s.genes <- sapply(cc.genes.updated.2019$s.genes, function(x){paste0(substr(x,1,1), tolower(substr(x,2,nchar(x))))})
 g2m.genes <- sapply(cc.genes.updated.2019$g2m.genes, function(x){paste0(substr(x,1,1), tolower(substr(x,2,nchar(x))))})

@@ -54,9 +54,10 @@ DimPlot(sox10_combined_filtered_9and10, split.by = "hetero", pt.size = 3))
 FeaturePlot(sox10_combined_filtered_9and10, features = c("Phox2b"), split.by = "hetero",
             cols = c("lightgrey", "blue"), pt.size = 2) & 
   theme(legend.position = "right")
+##To examine the results for another gene, replace c("Sox10") with the name of the gene of interest.
 
 
-#Heatmap ExDataFig.2b
+#Heatmap Supplemental Fig.2b
 cells.use <- WhichCells(sox10_combined_filtered_9and10_WT,
   idents = c(7, 8, 11, 12))
 DoHeatmap(sox10_combined_filtered_9and10_WT,
@@ -69,7 +70,7 @@ DoHeatmap(sox10_combined_filtered_9and10_WT,
   + scale_fill_gradientn(colors = c("blue", "white", "red"))
 
 
-#Dot plot ExDataFig.2c
+#Dot plot Supplemental Fig.2c
 cells_to_remove <- WhichCells(sox10_combined, idents = c(8, 9, 10, 11, 12))
 wt_cells <- WhichCells(sox10_combined, expression = hetero == "wt")
 wt_cells_filtered <- setdiff(wt_cells, cells_to_remove)
@@ -89,7 +90,7 @@ b <- DotPlot(sox10_WT_filtered, features, assay = "RNA") +
 plot_grid(b)
 
 
-#Cell cycle scoring ExDataFig.2d
+#Cell cycle scoring Supplemental Fig.2d
 sox10_combined_filtered_9and10@meta.data
 s.genes <- sapply(cc.genes.updated.2019$s.genes, function(x){paste0(substr(x,1,1), tolower(substr(x,2,nchar(x))))})
 g2m.genes <- sapply(cc.genes.updated.2019$g2m.genes, function(x){paste0(substr(x,1,1), tolower(substr(x,2,nchar(x))))})
@@ -101,7 +102,7 @@ DimPlot(sox10_combined_filtered_9and10, group.by="Phase", split.by = "hetero", p
 
 
 
-##Pseudotime analysis in ExDataFig.2e
+##Pseudotime analysis in Supplementary Fig.2e
 ####Library install
 if (!requireNamespace("BiocManager", quietly = TRUE))
   install.packages("BiocManager")
@@ -141,7 +142,15 @@ DimPlot(sox10_combined_filtered_9and10, label=TRUE)
 
 
 
-#Mean expression of Phox2b in ExDataFig.4b
+#Violin plots in Supplementary Fig. 6a and Supplementary Fig. 7a
+plots <- VlnPlot(sox10_combined_filtered_9and10, features = c("Sox10"), split.by = "hetero", assay = "RNA",
+                 pt.size = 1, combine = FALSE)  
+CombinePlots(plots = plots, ncol = 1)
+##To examine the results for another gene, replace c("Sox10") with the name of the gene of interest.
+
+
+
+#Mean expression of Phox2b in Supplementary Fig. 6b
 target_gene <- "Phox2b"
 phox2b_count <- FetchData(
   object = sox10_combined_filtered_9and10,
@@ -149,7 +158,6 @@ phox2b_count <- FetchData(
   slot = "count")
 phox2b_count$orig.ident <- factor(phox2b_count$orig.ident, 
                                   levels = c("sox10_wt","sox10_hetero"))
-
 phox2b_count$seurat_clusters <- factor(phox2b_count$seurat_clusters, 
                                        levels = c("0","1","2","3","4","5","6","7"))
 phox2b_count <- phox2b_count %>%
@@ -169,32 +177,40 @@ p1 <- ggplot(mean_expr_by_cluster, aes(x = seurat_clusters,
 print(p1)
 
 
-#Percentage of Phox2b-expressing cells, histogram in ExDataFig.4c
-gene <- "Phox2b"
-data <- FetchData(subset(sox10_combined_filtered_9and10, idents = c("0","1","2","3","4","5","6")), vars = c("orig.ident", "seurat_clusters", gene), slot = "count")
-sum_wt <- sum(data$orig.ident == "sox10_wt")
-sum_hetero <- sum(data$orig.ident == "sox10_hetero")
-data <- data[data[[gene]] > 1, ]
-data$orig.ident <- factor(data$orig.ident, levels = c("sox10_hetero", "sox10_wt"))
-data_norm <- data
-adjusted_data <- data %>%
-  count(orig.ident, Phox2b) %>%
-  mutate(adjusted_count = case_when(
-    orig.ident == "sox10_hetero" ~ n / sum_hetero,
-    orig.ident == "sox10_wt" ~ n / sum_wt))
-ggplot(adjusted_data, aes(x = !!sym(gene), y = adjusted_count, fill = orig.ident)) +
-  geom_col(position = "identity", alpha = 0.5) +
-  labs(title = paste(gene, "Expression in hetero and wt (cluster 0-6)"),
-       x = "Expression Level",
-       y = "Normalized Cell Count") +
-  theme_minimal() +
-  scale_fill_manual(values = c("sox10_hetero" = "blue", "sox10_wt" = "red"))
 
-
-#Violin plot
-plots <- VlnPlot(sox10_combined_filtered_9and10, features = c("Sox10"), split.by = "hetero", assay = "RNA",
-                 pt.size = 1, combine = FALSE)  
-CombinePlots(plots = plots, ncol = 1)
+#Percentage of Phox2b-expressing cells in Supplementary Fig. 6c
+install.packages("openxlsx")
+library(Seurat)
+library(dplyr)
+library(openxlsx)
+target_clusters <- c("0", "1", "5", "6", "7")
+meta <- sox10_combined[[]]
+meta$cluster <- as.character(Idents(sox10_combined)[rownames(meta)])
+print(table(meta$hetero))
+print(table(meta$cluster, meta$hetero))
+phox_data <- FetchData(
+  sox10_combined,
+  vars = "Phox2b")
+meta <- meta[rownames(phox_data), ]
+meta$Phox2b_positive <- phox_data$Phox2b > 0
+target_data <- meta %>%
+  filter(
+    cluster %in% target_clusters,
+    hetero %in% c("wt", "hetero"))
+result <- target_data %>%
+  group_by(hetero, cluster) %>%
+  summarise(
+    Total_cells = n(),
+    Phox2b_positive_cells = sum(Phox2b_positive),
+    Phox2b_positive_percent =
+      Phox2b_positive_cells / Total_cells * 100,
+    .groups = "drop") %>%
+  arrange(
+    factor(cluster, levels = target_clusters),
+    factor(hetero, levels = c("wt", "hetero")))
+result$Phox2b_positive_percent <-
+  round(result$Phox2b_positive_percent, 2)
+print(result)
 
 
 
@@ -345,7 +361,7 @@ write.csv(deg.subcluster7,
   "Input directory and file name", row.names = FALSE)
 
 
-##Pseudotime trajectory onto UMAPS, ExDataFig.6a,b
+##Pseudotime trajectory onto UMAPS, Supplementary Fig.8a,b
 library(monocle3)
 library(Seurat)
 library(SeuratWrappers)

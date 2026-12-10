@@ -1,4 +1,4 @@
-# The paper title "A systemic glial reservoir of sympatho-adrenal lineage potential linked to neuroblastoma"
+# The paper title "A systemic glial reservoir of sympatho-adrenal lineage potential"
 
 ## Overview
 We compared schwann cell precursors (SCPs) from wild-type and Sox10 heterozygous mice to investigate why the reduction of Sox10 gene dose enhances SCP-derived SA cell generation.
